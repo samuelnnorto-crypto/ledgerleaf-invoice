@@ -1,6 +1,6 @@
 # Ledgerleaf · Demo guide
 
-[Project overview](../README.md) · [中文说明](zh-CN.md) · [Download the example workbook](../samples/sample-review.xlsx)
+[Project overview](../README.md) · [One-page overview (PDF)](Ledgerleaf.pdf) · [中文说明](zh-CN.md) · [Download the example workbook](../samples/sample-review.xlsx)
 
 An accounts team receives both searchable PDFs and scanned paperwork. The aim of this demonstration is to reduce retyping while keeping a person in control of questionable entries.
 

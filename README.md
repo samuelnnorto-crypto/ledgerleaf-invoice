@@ -2,7 +2,7 @@
 
 A desktop-sized review workspace for PDF invoices and scans. Read a batch, compare extracted values against the original page, catch duplicate and inconsistent records, then export a reconciled Excel workbook. Runs on a local CPU with no cloud account.
 
-[English demo guide](docs/en.md) · [中文演示说明](docs/zh-CN.md) · [Sample Excel output](samples/sample-review.xlsx) · [Sample invoices](samples) · [Mobile view](docs/invoice-mobile.jpg)
+[One-page overview (PDF)](docs/Ledgerleaf.pdf) · [English demo guide](docs/en.md) · [中文演示说明](docs/zh-CN.md) · [Sample Excel output](samples/sample-review.xlsx) · [Sample invoices](samples) · [Mobile view](docs/invoice-mobile.jpg)
 
 ![Ledgerleaf with five fictional invoices, source highlight and editable fields](docs/invoice-main.jpg)
 

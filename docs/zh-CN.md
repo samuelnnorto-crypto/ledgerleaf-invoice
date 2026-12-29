@@ -1,6 +1,6 @@
 # Ledgerleaf 发票识别与复核
 
-[English demo guide](en.md) · [项目首页与启动命令](../README.md#run-it) · [五表 Excel 样例](../samples/sample-review.xlsx)
+[单页英文介绍（PDF）](Ledgerleaf.pdf) · [English demo guide](en.md) · [项目首页与启动命令](../README.md#run-it) · [五表 Excel 样例](../samples/sample-review.xlsx)
 
 Windows 便携版请完整解压后双击 Ledgerleaf 启动入口，保留终端窗口。默认地址为 http://127.0.0.1:5842/ 。源码版依照项目首页创建 Python 3.12 环境即可启动。样例均为虚构数据。
 
