@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="app" content="ledgerleaf">
+<meta name="description" content="Review PDF invoices and local OCR results, catch duplicate documents and export a reconciled Excel workbook.">
+<title>Ledgerleaf · Invoice review</title>
+<link rel="icon" href="/static/mark.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="identity"><img alt="" src="/static/mark.svg">Ledgerleaf</div>
+  <div class="product">Invoice review</div>
+  <div class="top-actions">
+    <button id="guide" aria-label="About this workspace" title="About this workspace">{{ icon('circle-help') }}</button>
+    <button class="outline" id="upload">{{ icon('upload') }}<span>Import<span class="extra"> files</span></span></button>
+    <button class="primary" id="export" disabled>{{ icon('file-spreadsheet') }}<span>Export<span class="extra"> Excel</span></span></button>
+    <input type="file" accept=".pdf,.png,.jpeg,.jpg,application/pdf,image/png,image/jpeg" id="files" multiple hidden>
+  </div>
+</header>
+<main id="desk">
+  <nav class="mobile" aria-label="Workspace">
+    <button data-panel="queue">Documents</button><button data-panel="source">Original</button><button data-panel="inspector">Review</button>
+  </nav>
+  <aside id="queue">
+    <div class="queue-title"><h2>Documents <span id="fileCount">0</span></h2><button class="quiet" id="clear" hidden>Clear</button></div>
+    <div class="mode"><span id="mode">Local batch</span><button id="samples" hidden>Try samples</button></div>
+    <div class="filters" role="group" aria-label="Document status">
+      <button data-filter="all" aria-pressed="true">All</button>
+      <button data-filter="ready" aria-pressed="false">Ready <span id="yesCount">0</span></button>
+      <button data-filter="held" aria-pressed="false">Held <span id="noCount">0</span></button>
+    </div>
+    <div id="docs"></div>
+    <div class="queue-bottom">
+      <div class="sum-title">Ready to export <button id="summary" title="View totals" aria-label="View totals">{{ icon('arrow-up-right') }}</button></div>
+      <div id="totals"></div>
+    </div>
+  </aside>
+  <section id="source">
+    <div class="source-head">
+      <div class="filename">{{ icon('file-text') }}<b id="filename">Original</b></div>
+      <div class="tools">
+        <button id="reduce" aria-label="Zoom out" title="Zoom out">{{ icon('minus') }}</button>
+        <button id="fit" title="Fit page" aria-label="Fit page">Fit</button>
+        <button id="enlarge" aria-label="Zoom in" title="Zoom in">{{ icon('plus') }}</button>
+        <button id="asText" aria-label="Show extracted text" title="Show extracted text">{{ icon('scan-text') }}</button>
+      </div>
+    </div>
+    <div id="canvas"><div id="paper" hidden><img id="preview" alt="Source invoice page"><span id="highlight" hidden></span></div><pre id="text" hidden></pre>
+      <div id="placeholder">
+        <span class="paper-icon">{{ icon('file-up') }}</span><h1>Read an invoice</h1><p>Drop PDF, PNG or JPEG files here. Your documents stay on this computer.</p>
+        <button id="browse" class="primary">{{ icon('folder-open') }} Select files</button><button id="try">Explore the sample batch {{ icon('arrow-right') }}</button>
+      </div>
+    </div>
+    <div class="source-foot"><span id="method"></span><div id="pages"><button id="back" aria-label="Previous page">{{ icon('chevron-left') }}</button><span id="pageNumber">0 / 0</span><button id="forward" aria-label="Next page">{{ icon('chevron-right') }}</button></div></div>
+  </section>
+  <section id="inspector">
+    <div class="inspect-title"><h2>Invoice details</h2><div id="state"></div></div>
+    <div class="tabs" role="group" aria-label="Review section"><button data-tab="fields" aria-pressed="true">Fields</button><button data-tab="items">Line items <span id="itemCount"></span></button><button data-tab="checks">Checks <span id="warningCount"></span></button></div>
+    <div class="contents" id="contents">
+      <div id="noDetail">{{ icon('scan-line') }}<h3>Nothing selected</h3><p>Source fields, line items and checks will appear here.</p></div>
+      <div id="details" hidden>
+        <div id="banner"></div>
+        <form id="fields" autocomplete="off">
+          <label class="wide">Supplier<input name="vendor" maxlength="200"></label>
+          <label>Invoice number<input name="number" maxlength="90"></label>
+          <label>Issue date<input name="date" type="date" min="1900-01-01"></label>
+          <div class="small-title wide">Amounts</div>
+          <label>Currency<select name="currency"><option value="">Select</option>{% for cur in currencies %}<option>{{ cur }}</option>{% endfor %}</select></label>
+          <label>Subtotal<input name="net" inputmode="decimal" maxlength="16"></label>
+          <label>Tax<input name="tax" inputmode="decimal" maxlength="16"></label>
+          <label class="gross">Total<input name="total" inputmode="decimal" maxlength="16"></label>
+          <p id="hint" class="wide">{{ icon('scan-line') }} Select a field to locate its source.</p>
+        </form>
+        <div id="items" hidden></div>
+        <div id="checks" hidden></div>
+      </div>
+    </div>
+    <div id="reviewActions">
+      <div><button id="remove" title="Remove this document" aria-label="Remove this document">{{ icon('trash-2') }}</button>
+        <button id="undo">{{ icon('rotate-ccw') }} Reset</button></div>
+      <button class="primary" id="confirm" disabled>Confirm {{ icon('check') }}</button>
+    </div>
+  </section>
+</main>
+<footer>
+  <span class="local">{{ icon('shield-check') }} On this device</span>
+  <span id="progress" role="status"></span><span class="extra">PDF · PNG · JPEG &nbsp; / &nbsp; 12 MB per file</span>
+</footer>
+<div id="drop">{{ icon('upload') }}<h2>Drop invoices here</h2><p>PDF, JPEG or PNG</p></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="help">
+  <div class="dialog-title"><h2>Invoice review</h2><button aria-label="Close" class="close">{{ icon('x') }}</button></div>
+  <p>One invoice per file. Import up to 24 files, 12 MB each and six pages per PDF. Images may contain up to 18 megapixels. English invoice layouts work best.</p>
+  <p>The app reads embedded text or runs offline OCR. Review the highlighted source, correct any missing values and confirm edits. A matching supplier and invoice number or identical file is held as a duplicate. Remove an unwanted first copy to release a later one.</p>
+  <p>Only Ready rows enter the ledger. The workbook also records held rows and original field values. No payment is initiated. Files are processed locally. Refreshing clears your changes and reopens the examples.</p>
+  <h3>Fictional sample documents</h3>
+  {% for sample in samples %}<a href="/samples/{{ loop.index0 }}">{{ icon('download') }} {{ sample.name }}</a>{% endfor %}
+</dialog>
+<dialog id="totalsDialog"><div class="dialog-title"><h2>Batch summary</h2><button aria-label="Close" class="close">{{ icon('x') }}</button></div>
+<div id="report"></div><p>Each currency stays separate. Held rows are listed on the Review sheet and excluded from totals.</p>
+<button class="primary" id="saveExcel">{{ icon('file-spreadsheet') }} Export workbook</button></dialog>
+<dialog id="notice"><div class="dialog-title"><h2 id="question"></h2><button aria-label="Close" class="close">{{ icon('x') }}</button></div><p id="explain"></p>
+<div class="decision"><button class="outline close">Cancel</button><button class="primary" id="agree">Continue</button></div></dialog>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
